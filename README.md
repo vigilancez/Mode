@@ -9,6 +9,11 @@
 </p>
 
 <p align="center">
+  <a href="https://vigilancez.github.io/Mode/"><strong>🌐 访问官方宣传页（含在线互动体验）</strong></a> ·
+  <a href="https://github.com/vigilancez/Mode/releases/latest"><strong>⬇️ 下载最新版</strong></a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D4?style=flat-square" alt="Windows" />
   <img src="https://img.shields.io/badge/.NET-11.0%20WPF-512BD4?style=flat-square" alt=".NET 11 WPF" />
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" />

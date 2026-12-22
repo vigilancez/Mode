@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mode — 轻量级 Windows 软件模式一键启动工具</title>
+  <meta name="description" content="Mode 是一款极简、零依赖的 Windows 软件模式一键启动工具。为游戏、工作、AI 创作分组管理软件，按一下快捷键即可批量拉起。" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="app.png" />
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --bg-elev: #15161b;
+      --bg-card: #1a1c22;
+      --bg-card-hover: #22252e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f6;
+      --text-muted: #989aa6;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --green-fg: #4ade80;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --amber-fg: #fbbf24;
+      --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.55);
+      --hero-glow: radial-gradient(60% 50% at 50% 0%, rgba(255, 255, 255, 0.09) 0%, rgba(59, 130, 246, 0.06) 40%, transparent 100%);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f7fa;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f4f9;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #111827;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --green-bg: #dcfce7;
+      --green-fg: #15803d;
+      --amber-bg: #fef3c7;
+      --amber-fg: #b45309;
+      --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.12);
+      --hero-glow: radial-gradient(60% 50% at 50% 0%, rgba(37, 99, 235, 0.08) 0%, transparent 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+    }
+
+    .version-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 76px 0 48px;
+      text-align: center;
+      background: var(--hero-glow);
+    }
+
+    .hero-icon {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 24px;
+      display: block;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.35));
+      animation: float 5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .hero h1 {
+      font-size: clamp(34px, 5.4vw, 56px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      margin-bottom: 18px;
+    }
+
+    .hero-sub {
+      max-width: 620px;
+      margin: 0 auto 32px;
+      font-size: 17px;
+      color: var(--text-muted);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary, .btn-secondary {
+      height: 46px;
+      padding: 0 24px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid transparent;
+      box-shadow: 0 10px 26px rgba(59, 130, 246, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .meta-strip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Interactive Demo Window */
+    .demo-section {
+      padding: 20px 0 80px;
+    }
+
+    .demo-caption {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 7px;
+      font-size: 11.5px;
+      font-family: ui-monospace, Consolas, monospace;
+      border-radius: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      margin: 0 2px;
+    }
+
+    .app-shell {
+      position: relative;
+      border-radius: 16px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .app-titlebar {
+      height: 40px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .titlebar-left img { width: 18px; height: 18px; }
+
+    .win-dots {
+      display: flex;
+      gap: 14px;
+      font-size: 13px;
+      opacity: 0.6;
+    }
+
+    .app-body {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 430px;
+    }
+
+    .app-sidebar {
+      border-right: 1px solid var(--border);
+      padding: 16px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      background: color-mix(in srgb, var(--bg-card) 65%, var(--bg));
+    }
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 14px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .plus-pill {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .mode-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-item:hover { background: var(--bg-card-hover); }
+
+    .mode-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .mode-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .mode-info {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .mode-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-count {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .mode-play {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .mode-play:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .sidebar-foot {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .app-main {
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px 0;
+    }
+
+    .mode-header-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .mode-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mode-bar {
+      width: 6px;
+      height: 38px;
+      border-radius: 3px;
+    }
+
+    .mode-header-title {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .mode-header-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .launch-big-btn {
+      width: 42px;
+      height: 36px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease;
+    }
+
+    .launch-big-btn:hover { background: var(--accent-hover); }
+
+    .software-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      padding-bottom: 16px;
+    }
+
+    .sw-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: background 0.15s ease;
+    }
+
+    .sw-row:hover { background: var(--bg-card-hover); }
+
+    .sw-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .sw-meta {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .sw-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sw-name {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    .badge-running {
+      background: var(--green-bg);
+      color: var(--green-fg);
+    }
+
+    .badge-kind {
+      background: var(--bg-card-hover);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .sw-path {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shield-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .shield-btn.active {
+      background: var(--amber-bg);
+      color: var(--amber-fg);
+    }
+
+    .app-statusbar {
+      margin: 0 -20px;
+      padding: 9px 20px;
+      border-top: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg-card) 65%, var(--bg));
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    /* Quick Popup Overlay inside Demo */
+    .quick-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .quick-overlay.open { display: flex; }
+
+    .quick-popup {
+      width: 330px;
+      border-radius: 14px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: popIn 0.16s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .quick-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .quick-cards {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-card {
+      height: 62px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+
+    .quick-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+
+    .quick-foot {
+      padding: 9px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Sections */
+    .section {
+      padding: 72px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 44px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(26px, 3.6vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+
+    .section-head p {
+      font-size: 15.5px;
+      color: var(--text-muted);
+    }
+
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .bento-card {
+      padding: 24px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .bento-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .bento-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+    }
+
+    .bento-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .bento-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* Download Section */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .dl-card {
+      padding: 28px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .dl-card.featured {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+    }
+
+    .dl-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .dl-card h3 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .dl-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .dl-note {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .dl-note a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 30px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 860px) {
+      .bento { grid-template-columns: repeat(2, 1fr); }
+      .app-body { grid-template-columns: 1fr; }
+      .app-sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .bento, .dl-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <img src="app.png" alt="Mode" />
+        <span>Mode</span>
+        <span class="version-pill" id="navVersion">v1.1</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#demo" data-i18n="nav_demo">互动体验</a>
+        <a href="#features" data-i18n="nav_features">核心特性</a>
+        <a href="#download" data-i18n="nav_download">下载安装</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="langBtn" title="Switch Language">EN</button>
+        <button class="icon-btn" id="themeBtn" title="Toggle Theme" aria-label="Toggle Theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <a class="icon-btn" href="https://github.com/vigilancez/Mode" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="container">
+      <img class="hero-icon" src="app.png" alt="Mode App Icon" />
+      <h1 data-i18n="hero_title">一键切换你的电脑模式</h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        为游戏、工作、AI 创作分别编排软件组合。拖入快捷方式或微软商店应用，按一下快捷键，所有配套软件瞬间就位。
+      </p>
+      <div class="cta-row">
+        <a id="heroSetupLink" class="btn-primary" href="https://github.com/vigilancez/Mode/releases/latest/download/Mode_Setup.exe">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="cta_installer">下载 Windows 安装包</span>
+        </a>
+        <a id="heroPortableLink" class="btn-secondary" href="https://github.com/vigilancez/Mode/releases/latest/download/Mode.exe">
+          <span data-i18n="cta_portable">下载单文件绿色版</span>
+        </a>
+      </div>
+      <div class="meta-strip">
+        <span><i class="dot"></i><b data-i18n="meta_size">~750 KB 极简体积</b></span>
+        <span><i class="dot"></i><b data-i18n="meta_native">.NET 11 原生 WPF</b></span>
+        <span><i class="dot"></i><b data-i18n="meta_store">支持微软商店应用</b></span>
+        <span><i class="dot"></i><b data-i18n="meta_mit">MIT 开源免费</b></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Demo -->
+  <section id="demo" class="demo-section">
+    <div class="container">
+      <p class="demo-caption" data-i18n-html="demo_hint">
+        可互动演示：直接点击下方左侧模式、蓝色启动键，或按 <span class="kbd">Alt</span>+<span class="kbd">M</span> 体验居中快捷切换面板
+      </p>
+
+      <div class="app-shell">
+        <div class="app-titlebar">
+          <div class="titlebar-left">
+            <img src="app.png" alt="" />
+            <span>Mode</span>
+          </div>
+          <div class="win-dots">
+            <span>—</span><span>▢</span><span>✕</span>
+          </div>
+        </div>
+
+        <div class="app-body">
+          <!-- Sidebar -->
+          <div class="app-sidebar">
+            <div class="sidebar-head">
+              <span>Mode</span>
+              <button class="plus-pill" id="demoQuickBtn" title="Alt+M">⚡</button>
+            </div>
+            <div class="mode-list" id="demoModeList"></div>
+            <div class="sidebar-foot">
+              <button class="icon-btn" id="demoQuickFootBtn" title="Alt+M">⚡</button>
+              <button class="icon-btn" id="demoResetBtn" data-i18n="demo_reset">重置状态</button>
+            </div>
+          </div>
+
+          <!-- Right Pane -->
+          <div class="app-main">
+            <div class="mode-header-card">
+              <div class="mode-header-left">
+                <div class="mode-bar" id="demoModeBar"></div>
+                <div>
+                  <div class="mode-header-title" id="demoModeTitle"></div>
+                  <div class="mode-header-meta" id="demoModeMeta"></div>
+                </div>
+              </div>
+              <button class="launch-big-btn" id="demoLaunchBtn" title="Launch Mode">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>
+              </button>
+            </div>
+
+            <div class="software-rows" id="demoSoftwareRows"></div>
+
+            <div class="app-statusbar" id="demoStatus"></div>
+          </div>
+        </div>
+
+        <!-- Quick Switcher Overlay -->
+        <div class="quick-overlay" id="quickOverlay">
+          <div class="quick-popup" onclick="event.stopPropagation()">
+            <div class="quick-head">
+              <span data-i18n="quick_header">选择要启动的模式</span>
+              <span class="kbd">Alt+M</span>
+            </div>
+            <div class="quick-cards" id="quickCards"></div>
+            <div class="quick-foot">
+              <span data-i18n="quick_footer">点击任意模式即可一键启动</span>
+              <span class="kbd">Esc</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Bento -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2 data-i18n="feat_heading">克制设计，直击日常效率痛点</h2>
+        <p data-i18n="feat_sub">没有臃肿后台，没有多余概念，只把「切换模式并启动软件」做到极致顺手。</p>
+      </div>
+
+      <div class="bento">
+        <div class="bento-card">
+          <div class="bento-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </div>
+          <h3 data-i18n="f1_t">拖拽导入 + 微软商店应用</h3>
+          <p data-i18n="f1_d">支持直接拖入 .lnk、.exe、Steam .url 与 .bat 脚本；内置已安装应用选择器，ChatGPT 等 Microsoft Store 应用也能一键加入并提取高清图标。</p>
+        </div>
+
+        <div class="bento-card">
+          <div class="bento-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+          <h3 data-i18n="f2_t">防重复启动 & 顺序间隔拉起</h3>
+          <p data-i18n="f2_d">启动前精准检测正在运行的程序与商店应用包族名，已运行的自动跳过；支持配置毫秒级启动间隔，避免瞬间弹出窗口卡顿，支持单项管理员权限。</p>
+        </div>
+
+        <div class="bento-card">
+          <div class="bento-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3 data-i18n="f3_t">Alt+M 居中快捷面板</h3>
+          <p data-i18n="f3_d">随时按全局热键或点击托盘图标在当前屏幕中央弹出无滚动条面板（超过 6 个模式自动双列展示），还支持为单个模式绑定直达快捷键。</p>
+        </div>
+
+        <div class="bento-card">
+          <div class="bento-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+          </div>
+          <h3 data-i18n="f4_t">独立开机自启与启动形态</h3>
+          <p data-i18n="f4_d">开机自动启动与启动显示方式独立控制：既可以静默驻留系统托盘，也可以开机直接在屏幕中央弹出快捷面板，开电脑第一步就能选模式。</p>
+        </div>
+
+        <div class="bento-card">
+          <div class="bento-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+          </div>
+          <h3 data-i18n="f5_t">暗色 / 亮色 & 中英双语</h3>
+          <p data-i18n="f5_d">纯原生 Windows 11 Fluent 界面与统一自定义弹窗，支持暗色/亮色一键热切换，以及「跟随系统 / 简体中文 / English」无重启实时切换。</p>
+        </div>
+
+        <div class="bento-card">
+          <div class="bento-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <h3 data-i18n="f6_t">配置导出与安全自动备份</h3>
+          <p data-i18n="f6_d">所有模式和软件配置均保存在本地可读 JSON 中，支持一键导出迁移；导入覆盖前自动备份旧配置，换电脑也不怕重配。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section id="download" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2 data-i18n="dl_heading">立即下载 Mode</h2>
+        <p data-i18n="dl_sub">免费、开源、零广告，不到 1 MB 的纯净 Windows 原生体验。</p>
+      </div>
+
+      <div class="dl-grid">
+        <div class="dl-card featured">
+          <div>
+            <span class="dl-tag" data-i18n="dl_rec">推荐</span>
+            <h3>Mode_Setup.exe</h3>
+            <p data-i18n="dl_setup_desc">原生 Fluent 安装向导，支持自定义安装路径、创建桌面/开始菜单快捷方式，并在 Windows 设置中支持标准卸载。</p>
+          </div>
+          <a id="cardSetupLink" class="btn-primary" style="justify-content:center" href="https://github.com/vigilancez/Mode/releases/latest/download/Mode_Setup.exe" data-i18n="dl_setup_btn">下载安装包 (~750 KB)</a>
+        </div>
+
+        <div class="dl-card">
+          <div>
+            <span class="dl-tag" data-i18n="dl_port_tag">绿色便携</span>
+            <h3>Mode.exe</h3>
+            <p data-i18n="dl_port_desc">单文件免安装版本，下载后放进任意文件夹双击即可运行，随拷随走、不留痕迹。</p>
+          </div>
+          <a id="cardPortableLink" class="btn-secondary" style="justify-content:center" href="https://github.com/vigilancez/Mode/releases/latest/download/Mode.exe" data-i18n="dl_port_btn">下载单文件版 (~425 KB)</a>
+        </div>
+      </div>
+
+      <p class="dl-note" data-i18n-html="dl_req">
+        系统要求：Windows 10 / 11 (64 位)，需安装 <a href="https://dotnet.microsoft.com/download" target="_blank" rel="noopener">.NET 11 Desktop Runtime</a> · 查看 <a href="https://github.com/vigilancez/Mode/releases" target="_blank" rel="noopener">所有历史版本</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 Mode · MIT License</div>
+      <div class="footer-links">
+        <a href="https://github.com/vigilancez/Mode" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/vigilancez/Mode/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/vigilancez/Mode/blob/main/DESIGN.md" target="_blank" rel="noopener" data-i18n="foot_design">设计文档</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const I18N = {
+      zh: {
+        nav_demo: "互动体验",
+        nav_features: "核心特性",
+        nav_download: "下载安装",
+        hero_title: "一键切换你的电脑模式",
+        hero_sub: "为游戏、工作、AI 创作分别编排软件组合。拖入快捷方式或微软商店应用，按一下快捷键，所有配套软件瞬间就位。",
+        cta_installer: "下载 Windows 安装包",
+        cta_portable: "下载单文件绿色版",
+        meta_size: "~750 KB 极简体积",
+        meta_native: ".NET 11 原生 WPF",
+        meta_store: "支持微软商店应用",
+        meta_mit: "MIT 开源免费",
+        demo_hint: '可互动演示：直接点击下方左侧模式、蓝色启动键，或按 <span class="kbd">Alt</span>+<span class="kbd">M</span> 体验居中快捷切换面板',
+        demo_reset: "重置状态",
+        quick_header: "选择要启动的模式",
+        quick_footer: "点击任意模式即可一键启动",
+        feat_heading: "克制设计，直击日常效率痛点",
+        feat_sub: "没有臃肿后台，没有多余概念，只把「切换模式并启动软件」做到极致顺手。",
+        f1_t: "拖拽导入 + 微软商店应用",
+        f1_d: "支持直接拖入 .lnk、.exe、Steam .url 与 .bat 脚本；内置已安装应用选择器，ChatGPT 等 Microsoft Store 应用也能一键加入并提取高清图标。",
+        f2_t: "防重复启动 & 顺序间隔拉起",
+        f2_d: "启动前精准检测正在运行的程序与商店应用包族名，已运行的自动跳过；支持配置毫秒级启动间隔，避免瞬间弹出窗口卡顿，支持单项管理员权限。",
+        f3_t: "Alt+M 居中快捷面板",
+        f3_d: "随时按全局热键或点击托盘图标在当前屏幕中央弹出无滚动条面板（超过 6 个模式自动双列展示），还支持为单个模式绑定直达快捷键。",
+        f4_t: "独立开机自启与启动形态",
+        f4_d: "开机自动启动与启动显示方式独立控制：既可以静默驻留系统托盘，也可以开机直接在屏幕中央弹出快捷面板，开电脑第一步就能选模式。",
+        f5_t: "暗色 / 亮色 & 中英双语",
+        f5_d: "纯原生 Windows 11 Fluent 界面与统一自定义弹窗，支持暗色/亮色一键热切换，以及「跟随系统 / 简体中文 / English」无重启实时切换。",
+        f6_t: "配置导出与安全自动备份",
+        f6_d: "所有模式和软件配置均保存在本地可读 JSON 中，支持一键导出迁移；导入覆盖前自动备份旧配置，换电脑也不怕重配。",
+        dl_heading: "立即下载 Mode",
+        dl_sub: "免费、开源、零广告，不到 1 MB 的纯净 Windows 原生体验。",
+        dl_rec: "推荐",
+        dl_setup_desc: "原生 Fluent 安装向导，支持自定义安装路径、创建桌面/开始菜单快捷方式，并在 Windows 设置中支持标准卸载。",
+        dl_setup_btn: "下载安装包 (~750 KB)",
+        dl_port_tag: "绿色便携",
+        dl_port_desc: "单文件免安装版本，下载后放进任意文件夹双击即可运行，随拷随走、不留痕迹。",
+        dl_port_btn: "下载单文件版 (~425 KB)",
+        dl_req: '系统要求：Windows 10 / 11 (64 位)，需安装 <a href="https://dotnet.microsoft.com/download" target="_blank" rel="noopener">.NET 11 Desktop Runtime</a> · 查看 <a href="https://github.com/vigilancez/Mode/releases" target="_blank" rel="noopener">所有历史版本</a>',
+        foot_design: "设计文档",
+        apps_suffix: " 个软件",
+        running: "运行中",
+        ready_status: "就绪 — 点击蓝色 ▶ 启动当前模式，或按 Alt+M 体验快捷面板",
+        launching: (n) => `正在按顺序启动「${n}」...`,
+        done_status: (n, l, s) => `「${n}」：${l > 0 ? `已启动 ${l} 个` : ""}${l > 0 && s > 0 ? "，" : ""}${s > 0 ? `跳过 ${s} 个已运行` : ""}`,
+        meta_line: (c, d, hk) => `共 ${c} 个软件 · 启动间隔 ${d} ms · ${hk ? "快捷键 " + hk : "未绑定快捷键"}`,
+        quick_sub: (c, r) => r > 0 ? `${c} 个软件 · ${r} 个运行中` : `${c} 个软件待启动`
+      },
+      en: {
+        nav_demo: "Live Demo",
+        nav_features: "Features",
+        nav_download: "Download",
+        hero_title: "One click. Every app in place.",
+        hero_sub: "Group your apps for Gaming, Work, or AI workflows. Drop in shortcuts or Microsoft Store apps, press a hotkey, and launch your entire workspace instantly.",
+        cta_installer: "Download Installer",
+        cta_portable: "Portable Single-File",
+        meta_size: "~750 KB Lightweight",
+        meta_native: "Native .NET 11 WPF",
+        meta_store: "Microsoft Store Apps",
+        meta_mit: "Open Source (MIT)",
+        demo_hint: 'Interactive demo: click any mode, hit the blue launch button, or press <span class="kbd">Alt</span>+<span class="kbd">M</span> to try the centered Quick Switcher',
+        demo_reset: "Reset Demo",
+        quick_header: "Select a Mode to Launch",
+        quick_footer: "Click any mode to launch immediately",
+        feat_heading: "Minimalist craft, built for daily speed",
+        feat_sub: "Zero bloat, zero background noise — just effortless mode switching and batch launching.",
+        f1_t: "Drag & Drop + Store Apps",
+        f1_d: "Drop .lnk, .exe, Steam .url links, or .bat scripts right in. Built-in Installed Apps picker adds Microsoft Store (UWP/MSIX) apps like ChatGPT with crisp native icons.",
+        f2_t: "Smart Duplicate Skip & Delay",
+        f2_d: "Automatically detects running executables and Store package families to skip duplicates. Configure launch intervals to avoid stutter, plus per-app Run as Admin.",
+        f3_t: "Alt+M Centered Quick Switcher",
+        f3_d: "Summon a clean, scrollbar-free switcher right at screen center via global hotkey or tray click (auto two-column grid for 7+ modes), plus per-mode direct hotkeys.",
+        f4_t: "Flexible Startup Behavior",
+        f4_d: "Start with Windows and startup display are decoupled: boot silently to system tray, or greet yourself with the centered Quick Switcher right on login.",
+        f5_t: "Dark / Light & Bilingual UI",
+        f5_d: "Native Windows 11 Fluent UI with matching dialogs. Instant Dark/Light toggle and live Chinese/English switching without restarting.",
+        f6_t: "Portable JSON & Auto Backups",
+        f6_d: "Clean local JSON config with one-click export and safe import that automatically backs up your previous setup before overwriting.",
+        dl_heading: "Get Mode for Windows",
+        dl_sub: "Free, open source, zero ads — under 1 MB of pure native Windows speed.",
+        dl_rec: "Recommended",
+        dl_setup_desc: "Native Fluent setup wizard with custom install path, Desktop/Start Menu shortcuts, and clean Windows Settings uninstallation.",
+        dl_setup_btn: "Download Setup (~750 KB)",
+        dl_port_tag: "Portable",
+        dl_port_desc: "Single standalone executable. Drop it into any folder and double-click to run — no installation required.",
+        dl_port_btn: "Download Mode.exe (~425 KB)",
+        dl_req: 'Requires Windows 10 / 11 (64-bit) & <a href="https://dotnet.microsoft.com/download" target="_blank" rel="noopener">.NET 11 Desktop Runtime</a> · <a href="https://github.com/vigilancez/Mode/releases" target="_blank" rel="noopener">All Releases</a>',
+        foot_design: "Design Doc",
+        apps_suffix: " apps",
+        running: "Running",
+        ready_status: "Ready — Click the blue ▶ button or press Alt+M to try the Quick Switcher",
+        launching: (n) => `Launching "${n}" sequentially...`,
+        done_status: (n, l, s) => `${n}: ${l > 0 ? `Launched ${l}` : ""}${l > 0 && s > 0 ? ", " : ""}${s > 0 ? `skipped ${s} running` : ""}`,
+        meta_line: (c, d, hk) => `${c} apps · Delay ${d} ms · ${hk ? "Hotkey " + hk : "No hotkey"}`,
+        quick_sub: (c, r) => r > 0 ? `${c} apps · ${r} running` : `${c} apps ready`
+      }
+    };
+
+    const DEMO_MODES = [
+      {
+        id: "game",
+        nameZh: "游戏模式", nameEn: "Gaming",
+        color: "#8B5CF6", delay: 300, hotkey: "Ctrl+Alt+1",
+        apps: [
+          { name: "UU 加速器", nameEn: "UU Booster", tag: "UU", bg: "#0EA5E9", kindZh: "快捷方式", kindEn: "Shortcut", path: "C:\\Program Files\\NetEase\\UU\\uu.exe", running: false, admin: true },
+          { name: "Steam", nameEn: "Steam", tag: "ST", bg: "#1E3A8A", kindZh: "程序", kindEn: "App", path: "C:\\Program Files (x86)\\Steam\\steam.exe", running: true, admin: false },
+          { name: "KOOK", nameEn: "Discord / KOOK", tag: "KK", bg: "#10B981", kindZh: "快捷方式", kindEn: "Shortcut", path: "C:\\Users\\AppData\\Local\\KOOK\\KOOK.exe", running: false, admin: false }
+        ]
+      },
+      {
+        id: "work",
+        nameZh: "工作模式", nameEn: "Work",
+        color: "#0EA5E9", delay: 300, hotkey: "Ctrl+Alt+2",
+        apps: [
+          { name: "Quicker", nameEn: "Quicker", tag: "QK", bg: "#2563EB", kindZh: "程序", kindEn: "App", path: "C:\\Program Files\\Quicker\\Quicker.exe", running: true, admin: false },
+          { name: "PixPin", nameEn: "PixPin", tag: "PP", bg: "#3B82F6", kindZh: "程序", kindEn: "App", path: "C:\\Tools\\PixPin\\PixPin.exe", running: false, admin: false },
+          { name: "网易有道翻译", nameEn: "Youdao Dict", tag: "YD", bg: "#EF4444", kindZh: "快捷方式", kindEn: "Shortcut", path: "C:\\Program Files\\Youdao\\YoudaoDict.exe", running: false, admin: false }
+        ]
+      },
+      {
+        id: "ai",
+        nameZh: "AI 模式", nameEn: "AI Workspace",
+        color: "#F59E0B", delay: 250, hotkey: "",
+        apps: [
+          { name: "ChatGPT", nameEn: "ChatGPT", tag: "AI", bg: "#111827", kindZh: "商店应用", kindEn: "Store App", path: "OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0!App", running: false, admin: false },
+          { name: "VS Code", nameEn: "VS Code", tag: "VS", bg: "#0284C7", kindZh: "程序", kindEn: "App", path: "C:\\Users\\AppData\\Local\\Programs\\VS Code\\Code.exe", running: false, admin: false },
+          { name: "Notion", nameEn: "Notion", tag: "NT", bg: "#334155", kindZh: "商店应用", kindEn: "Store App", path: "Notion.Desktop_8wekyb3d8bbwe!App", running: false, admin: false }
+        ]
+      }
+    ];
+
+    let lang = navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
+    let selectedModeId = "game";
+    let launching = false;
+
+    function t(k) { return I18N[lang][k]; }
+    function modeName(m) { return lang === "zh" ? m.nameZh : m.nameEn; }
+
+    function applyI18n() {
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.getElementById("langBtn").textContent = lang === "zh" ? "EN" : "中文";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach(el => {
+        el.innerHTML = t(el.dataset.i18nHtml);
+      });
+      renderDemo();
+      if (!launching) document.getElementById("demoStatus").textContent = t("ready_status");
+    }
+
+    function renderDemo() {
+      const listEl = document.getElementById("demoModeList");
+      listEl.innerHTML = "";
+      DEMO_MODES.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "mode-item" + (m.id === selectedModeId ? " active" : "");
+        div.onclick = () => { selectedModeId = m.id; renderDemo(); };
+        div.innerHTML = `
+          <span class="mode-dot" style="background:${m.color}"></span>
+          <div class="mode-info">
+            <div class="mode-name">${modeName(m)}</div>
+            <div class="mode-count">${m.apps.length}${t("apps_suffix")}</div>
+          </div>
+          <button class="mode-play" title="Launch">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l12 8-12 8z"/></svg>
+          </button>`;
+        div.querySelector(".mode-play").onclick = (e) => {
+          e.stopPropagation();
+          selectedModeId = m.id;
+          renderDemo();
+          runDemoLaunch(m);
+        };
+        listEl.appendChild(div);
+      });
+
+      const cur = DEMO_MODES.find(m => m.id === selectedModeId);
+      document.getElementById("demoModeBar").style.background = cur.color;
+      document.getElementById("demoModeTitle").textContent = modeName(cur);
+      document.getElementById("demoModeMeta").textContent = t("meta_line")(cur.apps.length, cur.delay, cur.hotkey);
+
+      const rowsEl = document.getElementById("demoSoftwareRows");
+      rowsEl.innerHTML = "";
+      cur.apps.forEach(app => {
+        const row = document.createElement("div");
+        row.className = "sw-row";
+        row.innerHTML = `
+          <div class="sw-icon" style="background:${app.bg}">${app.tag}</div>
+          <div class="sw-meta">
+            <div class="sw-title-row">
+              <span class="sw-name">${lang === "zh" ? app.name : app.nameEn}</span>
+              ${app.running ? `<span class="badge badge-running">${t("running")}</span>` : ""}
+              <span class="badge badge-kind">${lang === "zh" ? app.kindZh : app.kindEn}</span>
+            </div>
+            <div class="sw-path">${app.path}</div>
+          </div>
+          <button class="shield-btn ${app.admin ? "active" : ""}" title="Admin">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3L4 6.5V11.5C4 16.5 7.4 20.5 12 22C16.6 20.5 20 16.5 20 11.5V6.5Z"/></svg>
+          </button>`;
+        row.querySelector(".shield-btn").onclick = () => {
+          app.admin = !app.admin;
+          renderDemo();
+        };
+        rowsEl.appendChild(row);
+      });
+
+      // Render quick popup cards
+      const qEl = document.getElementById("quickCards");
+      qEl.innerHTML = "";
+      DEMO_MODES.forEach(m => {
+        const runCount = m.apps.filter(a => a.running).length;
+        const btn = document.createElement("button");
+        btn.className = "quick-card";
+        btn.innerHTML = `
+          <div class="mode-bar" style="height:34px;background:${m.color}"></div>
+          <div style="flex:1">
+            <div class="mode-name">${modeName(m)}</div>
+            <div class="mode-count">${t("quick_sub")(m.apps.length, runCount)}</div>
+          </div>
+          ${m.hotkey ? `<span class="kbd">${m.hotkey}</span>` : ""}`;
+        btn.onclick = () => {
+          closeQuick();
+          selectedModeId = m.id;
+          renderDemo();
+          runDemoLaunch(m);
+        };
+        qEl.appendChild(btn);
+      });
+    }
+
+    async function runDemoLaunch(mode) {
+      if (launching) return;
+      launching = true;
+      document.getElementById("demoStatus").textContent = t("launching")(modeName(mode));
+
+      let launched = 0, skipped = 0;
+      for (const app of mode.apps) {
+        if (app.running) {
+          skipped++;
+          continue;
+        }
+        await new Promise(r => setTimeout(r, 320));
+        app.running = true;
+        launched++;
+        renderDemo();
+      }
+
+      document.getElementById("demoStatus").textContent = t("done_status")(modeName(mode), launched, skipped);
+      launching = false;
+    }
+
+    function openQuick() {
+      renderDemo();
+      document.getElementById("quickOverlay").classList.add("open");
+    }
+
+    function closeQuick() {
+      document.getElementById("quickOverlay").classList.remove("open");
+    }
+
+    document.getElementById("demoLaunchBtn").onclick = () => {
+      runDemoLaunch(DEMO_MODES.find(m => m.id === selectedModeId));
+    };
+    document.getElementById("demoQuickBtn").onclick = openQuick;
+    document.getElementById("demoQuickFootBtn").onclick = openQuick;
+    document.getElementById("quickOverlay").onclick = closeQuick;
+    document.getElementById("demoResetBtn").onclick = () => {
+      DEMO_MODES.forEach(m => m.apps.forEach(a => a.running = false));
+      DEMO_MODES[0].apps[1].running = true;
+      DEMO_MODES[1].apps[0].running = true;
+      renderDemo();
+      document.getElementById("demoStatus").textContent = t("ready_status");
+    };
+
+    document.getElementById("langBtn").onclick = () => {
+      lang = lang === "zh" ? "en" : "zh";
+      applyI18n();
+    };
+
+    document.getElementById("themeBtn").onclick = () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey && e.key.toLowerCase() === "m") {
+        e.preventDefault();
+        const ov = document.getElementById("quickOverlay");
+        if (ov.classList.contains("open")) closeQuick(); else openQuick();
+      } else if (e.key === "Escape") {
+        closeQuick();
+      }
+    });
+
+    // Fetch latest release tag dynamically from GitHub API
+    fetch("https://api.github.com/repos/vigilancez/Mode/releases/latest")
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data && data.tag_name) {
+          document.getElementById("navVersion").textContent = data.tag_name;
+        }
+      })
+      .catch(() => {});
+
+    applyI18n();
+  </script>
+</body>
+</html>

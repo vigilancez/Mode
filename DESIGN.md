@@ -29,6 +29,7 @@
 ├── app.manifest                 # PerMonitorV2 DPI 感知与清单配置
 ├── App.xaml / App.xaml.cs       # 单实例控制、生命周期、托盘与热键总控
 ├── DESIGN.md                    # 本文档
+├── docs/                        # GitHub Pages 静态宣传网页（含在线互动演示、中英与暗亮切换）
 ├── build-installer.ps1          # 一键构建单文件 Mode.exe 与 Mode_Setup.exe 安装包脚本
 ├── Installer/                   # 原生 WPF Fluent 安装与卸载向导项目（生成 dist/Mode_Setup.exe）
 ├── Assets/
@@ -210,3 +211,4 @@ dotnet build ModeSwitcher.csproj -c Release
 | 2026-12-22 | v2.0.0 | 正式更名为 **Mode**（输出 `Mode.exe`，统一窗口、侧边栏、托盘与导出文件名）；配置目录迁移至 `%AppData%\Mode`，并内置旧版 `%AppData%\ModeSwitcher` 配置与开机自启注册表项自动无缝迁移。 |
 | 2026-12-22 | v1.0 | 正式发布 **Mode v1.0**：支持多模式管理与拖拽排序、文件拖放及微软商店应用（UWP/MSIX）搜索添加、防重复顺序启动引擎、全局与模式专属快捷键、居中无滚动条快捷切换面板、暗色/亮色模式一键切换、配置导入导出与自动备份、自定义 Fluent 弹窗、3D 旋钮图标及原生 Fluent 安装/卸载程序（`Mode_Setup.exe`）。 |
 | 2026-12-22 | v1.1 | 新增中英双语国际化支持（`LocalizationService`）：设置窗口支持「跟随系统 / 简体中文 / English」实时切换无需重启，覆盖主窗口、快捷面板、托盘菜单与所有弹窗；安装程序自动跟随系统语言显示中文或英文。 |
+| 2026-12-22 | v1.1.1 | 新增 `docs/index.html` 产品宣传网页（支持中英/暗亮切换、内置可互动 Mode 模拟窗口与 `Alt+M` 快捷面板演示、直链最新 GitHub Release），托管于 GitHub Pages。 |
