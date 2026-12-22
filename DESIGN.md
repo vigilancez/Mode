@@ -38,6 +38,7 @@
 │   └── AppConfig.cs             # AppConfig、ModeProfile、LaunchItem 数据模型
 ├── Services/
 │   ├── ConfigService.cs         # JSON 持久化（原子写入）与初始化
+│   ├── LocalizationService.cs   # 中英双语资源引擎与无重启实时切换
 │   ├── ShortcutResolver.cs      # .lnk/.exe/.url/.bat/.cmd 解析与图标提取缓存
 │   ├── InstalledAppsService.cs  # shell:AppsFolder 枚举、微软商店应用图标提取与 AUMID 解析
 │   ├── LaunchEngine.cs          # 进程检测（含商店应用包族名）、顺序延迟启动与运行状态刷新
@@ -73,6 +74,7 @@
   "startWithWindows": false,
   "startupBehavior": 2,
   "isDarkTheme": true,
+  "language": "auto",
   "defaultLaunchDelayMs": 300,
   "modes": [
     {
@@ -207,3 +209,4 @@ dotnet build ModeSwitcher.csproj -c Release
 | 2026-12-22 | v1.10.0 | 左下角设置按钮旁新增暗色/亮色模式一键切换图标按钮（太阳/月亮矢量图标），实时切换全部窗口、控件与语义配色并持久化保存。 |
 | 2026-12-22 | v2.0.0 | 正式更名为 **Mode**（输出 `Mode.exe`，统一窗口、侧边栏、托盘与导出文件名）；配置目录迁移至 `%AppData%\Mode`，并内置旧版 `%AppData%\ModeSwitcher` 配置与开机自启注册表项自动无缝迁移。 |
 | 2026-12-22 | v1.0 | 正式发布 **Mode v1.0**：支持多模式管理与拖拽排序、文件拖放及微软商店应用（UWP/MSIX）搜索添加、防重复顺序启动引擎、全局与模式专属快捷键、居中无滚动条快捷切换面板、暗色/亮色模式一键切换、配置导入导出与自动备份、自定义 Fluent 弹窗、3D 旋钮图标及原生 Fluent 安装/卸载程序（`Mode_Setup.exe`）。 |
+| 2026-12-22 | v1.1 | 新增中英双语国际化支持（`LocalizationService`）：设置窗口支持「跟随系统 / 简体中文 / English」实时切换无需重启，覆盖主窗口、快捷面板、托盘菜单与所有弹窗；安装程序自动跟随系统语言显示中文或英文。 |

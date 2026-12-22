@@ -87,6 +87,18 @@ public partial class MainWindow : Window
         UpdateRightPane();
     }
 
+    public void RefreshLocalizedText()
+    {
+        UpdateThemeIcon(_app.IsDarkTheme);
+        UpdateRightPane();
+        // Force ItemKindLabelConverter re-evaluation on visible items
+        if (_selectedMode is not null)
+        {
+            ItemsListBox.ItemsSource = null;
+            ItemsListBox.ItemsSource = _selectedMode.Items;
+        }
+    }
+
     private void UpdateRightPane()
     {
         if (_selectedMode is null)
@@ -110,9 +122,9 @@ public partial class MainWindow : Window
         }
 
         string hotkeyLabel = string.IsNullOrWhiteSpace(_selectedMode.Hotkey)
-            ? "未绑定快捷键"
-            : $"快捷键 {_selectedMode.Hotkey}";
-        ModeMetaText.Text = $"共 {_selectedMode.Items.Count} 个软件 · 启动间隔 {_selectedMode.LaunchDelayMs} ms · {hotkeyLabel}";
+            ? LocalizationService.T("Str_Meta_NoHotkey")
+            : LocalizationService.F("Str_Meta_Hotkey", _selectedMode.Hotkey);
+        ModeMetaText.Text = LocalizationService.F("Str_Meta_Format", _selectedMode.Items.Count, _selectedMode.LaunchDelayMs, hotkeyLabel);
 
         ItemsListBox.ItemsSource = _selectedMode.Items;
         UpdateEmptyState();
@@ -147,7 +159,7 @@ public partial class MainWindow : Window
             _modes.Add(newMode);
             ModesListBox.SelectedItem = newMode;
             _app.SaveAndRefreshAll();
-            SetStatus($"已新建模式「{newMode.Name}」");
+            SetStatus(LocalizationService.F("Str_Status_ModeCreated", newMode.Name));
         }
     }
 
@@ -166,7 +178,7 @@ public partial class MainWindow : Window
 
             UpdateRightPane();
             _app.SaveAndRefreshAll();
-            SetStatus($"已更新模式「{_selectedMode.Name}」");
+            SetStatus(LocalizationService.F("Str_Status_ModeUpdated", _selectedMode.Name));
         }
     }
 
@@ -177,9 +189,9 @@ public partial class MainWindow : Window
 
         if (!AppDialog.Confirm(
             this,
-            "删除模式",
-            $"确定要删除模式「{_selectedMode.Name}」吗？\n不会删除电脑上的任何软件。",
-            confirmText: "删除",
+            LocalizationService.T("Str_Dialog_DeleteMode_Title"),
+            LocalizationService.F("Str_Dialog_DeleteMode_Msg", _selectedMode.Name),
+            confirmText: LocalizationService.T("Str_Delete"),
             isDanger: true))
             return;
 
@@ -198,7 +210,7 @@ public partial class MainWindow : Window
         }
 
         _app.SaveAndRefreshAll();
-        SetStatus($"已删除模式「{name}」");
+        SetStatus(LocalizationService.F("Str_Status_ModeDeleted", name));
     }
 
     private async void LaunchCurrentMode_Click(object sender, RoutedEventArgs e)
@@ -241,14 +253,14 @@ public partial class MainWindow : Window
     {
         if (_selectedMode is null)
         {
-            AppDialog.ShowInfo(this, "提示", "请先新建并选择一个模式。");
+            AppDialog.ShowInfo(this, LocalizationService.T("Str_Tip"), LocalizationService.T("Str_Dialog_SelectModeFirst"));
             return;
         }
 
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "选择要添加的快捷方式或程序",
-            Filter = "支持的文件 (*.lnk;*.exe;*.url;*.bat;*.cmd)|*.lnk;*.exe;*.url;*.bat;*.cmd|所有文件 (*.*)|*.*",
+            Title = LocalizationService.T("Str_FileDialog_AddTitle"),
+            Filter = LocalizationService.T("Str_FileDialog_AddFilter"),
             Multiselect = true,
             DereferenceLinks = false
         };
@@ -263,7 +275,7 @@ public partial class MainWindow : Window
     {
         if (_selectedMode is null)
         {
-            AppDialog.ShowInfo(this, "提示", "请先新建并选择一个模式。");
+            AppDialog.ShowInfo(this, LocalizationService.T("Str_Tip"), LocalizationService.T("Str_Dialog_SelectModeFirst"));
             return;
         }
 
@@ -293,7 +305,7 @@ public partial class MainWindow : Window
             {
                 UpdateRightPane();
                 _app.SaveConfigOnly();
-                SetStatus($"已向「{_selectedMode.Name}」添加 {added} 个已安装应用");
+                SetStatus(LocalizationService.F("Str_Status_AddedInstalled", _selectedMode.Name, added));
             }
         }
     }
@@ -301,7 +313,7 @@ public partial class MainWindow : Window
     private void RefreshRunning_Click(object sender, RoutedEventArgs e)
     {
         _app.Engine.RefreshRunningStates(_modes);
-        SetStatus("已刷新所有软件运行状态");
+        SetStatus(LocalizationService.T("Str_Status_Refreshed"));
     }
 
     private void ShowQuickPanel_Click(object sender, RoutedEventArgs e)
@@ -323,7 +335,7 @@ public partial class MainWindow : Window
     {
         SunIcon.Visibility = isDark ? Visibility.Visible : Visibility.Collapsed;
         MoonIcon.Visibility = isDark ? Visibility.Collapsed : Visibility.Visible;
-        ThemeToggleButton.ToolTip = isDark ? "切换到亮色模式" : "切换到暗色模式";
+        ThemeToggleButton.ToolTip = LocalizationService.T(isDark ? "Str_Tooltip_SwitchToLight" : "Str_Tooltip_SwitchToDark");
     }
 
     private void ItemOptionChanged_Click(object sender, RoutedEventArgs e)
@@ -338,11 +350,11 @@ public partial class MainWindow : Window
             try
             {
                 _app.Engine.StartSingleItem(item);
-                SetStatus($"已启动「{item.DisplayName}」");
+                SetStatus(LocalizationService.F("Str_Status_LaunchedSingle", item.DisplayName));
             }
             catch (Exception ex)
             {
-                SetStatus($"启动「{item.DisplayName}」失败：{ex.Message}");
+                SetStatus(LocalizationService.F("Str_Status_LaunchSingleFailed", item.DisplayName, ex.Message));
             }
         }
     }
@@ -357,7 +369,7 @@ public partial class MainWindow : Window
             _selectedMode.Items.Remove(item);
             UpdateRightPane();
             _app.SaveConfigOnly();
-            SetStatus($"已移除「{item.DisplayName}」");
+            SetStatus(LocalizationService.F("Str_Status_RemovedItem", item.DisplayName));
         }
     }
 
@@ -417,10 +429,10 @@ public partial class MainWindow : Window
         }
 
         var msgs = new List<string>();
-        if (added > 0) msgs.Add($"已向「{targetMode.Name}」添加 {added} 个软件");
-        if (skippedDuplicate > 0) msgs.Add($"跳过 {skippedDuplicate} 个重复项");
-        if (skippedUnsupported > 0) msgs.Add($"忽略 {skippedUnsupported} 个不支持的文件");
-        if (msgs.Count > 0) SetStatus(string.Join("，", msgs));
+        if (added > 0) msgs.Add(LocalizationService.F("Str_Status_AddedToMode", targetMode.Name, added));
+        if (skippedDuplicate > 0) msgs.Add(LocalizationService.F("Str_Status_SkippedDup", skippedDuplicate));
+        if (skippedUnsupported > 0) msgs.Add(LocalizationService.F("Str_Status_SkippedUnsupported", skippedUnsupported));
+        if (msgs.Count > 0) SetStatus(string.Join(LocalizationService.T("Str_Report_Separator"), msgs));
     }
 
     // --- External File Drag & Drop ---
@@ -603,7 +615,7 @@ public partial class MainWindow : Window
                     _modes.Move(oldIdx, targetIdx);
                     ModesListBox.SelectedItem = dragged;
                     _app.SaveAndRefreshAll();
-                    SetStatus($"已调整模式「{dragged.Name}」的排序");
+                    SetStatus(LocalizationService.F("Str_Status_ReorderedMode", dragged.Name));
                 }
                 e.Handled = true;
                 return;
@@ -782,7 +794,7 @@ public partial class MainWindow : Window
                 {
                     _selectedMode.Items.Move(oldIdx, targetIdx);
                     _app.SaveConfigOnly();
-                    SetStatus($"已调整「{dragged.DisplayName}」的启动顺序");
+                    SetStatus(LocalizationService.F("Str_Status_ReorderedItem", dragged.DisplayName));
                 }
                 e.Handled = true;
             }

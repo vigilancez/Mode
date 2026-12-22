@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:helpers="clr-namespace:ModeSwitcher.Helpers"
-        Title="从已安装应用添加"
+        Title="{DynamicResource Str_AppsDialog_Title}"
         Width="560"
         Height="580"
         MinWidth="460"
@@ -39,14 +39,14 @@
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center">
                 <RadioButton x:Name="AllFilterRadio"
-                             Content="全部应用"
+                             Content="{DynamicResource Str_AppsDialog_All}"
                              IsChecked="True"
                              GroupName="AppFilter"
                              Margin="0,0,10,0"
                              Foreground="{DynamicResource TextPrimaryBrush}"
                              Checked="Filter_Changed" />
                 <RadioButton x:Name="StoreOnlyFilterRadio"
-                             Content="仅商店应用"
+                             Content="{DynamicResource Str_AppsDialog_StoreOnly}"
                              GroupName="AppFilter"
                              Foreground="{DynamicResource TextPrimaryBrush}"
                              Checked="Filter_Changed" />
@@ -56,7 +56,7 @@
         <!-- Hint / Count -->
         <TextBlock x:Name="CountHintText"
                    Grid.Row="1"
-                   Text="正在扫描已安装应用..."
+                   Text="{DynamicResource Str_AppsDialog_Scanning}"
                    FontSize="12"
                    Foreground="{DynamicResource TextSecondaryBrush}"
                    Margin="2,0,0,10" />
@@ -146,7 +146,7 @@
                                             Padding="6,2"
                                             Margin="0,0,6,0"
                                             Visibility="{Binding AlreadyInMode, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="已添加"
+                                        <TextBlock Text="{DynamicResource Str_AppsDialog_AlreadyAdded}"
                                                    FontSize="10.5"
                                                    Foreground="{DynamicResource RunningFgBrush}" />
                                     </Border>
@@ -165,7 +165,7 @@
                 </ListBox>
 
                 <TextBlock x:Name="LoadingText"
-                           Text="正在读取 Windows 已安装应用列表..."
+                           Text="{DynamicResource Str_AppsDialog_Loading}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
                            FontSize="13.5"
@@ -176,15 +176,17 @@
         <!-- Footer -->
         <DockPanel Grid.Row="3" Margin="0,14,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="取消"
-                        Width="84"
+                <Button Content="{DynamicResource Str_Cancel}"
+                        MinWidth="84"
                         Height="34"
+                        Padding="14,0"
                         IsCancel="True"
                         Margin="0,0,10,0" />
                 <Button x:Name="ConfirmButton"
-                        Content="添加所选"
-                        Width="100"
+                        Content="{DynamicResource Str_AppsDialog_AddSelected}"
+                        MinWidth="104"
                         Height="34"
+                        Padding="16,0"
                         IsDefault="True"
                         IsEnabled="False"
                         Background="{DynamicResource AccentBrush}"

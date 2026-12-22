@@ -13,14 +13,15 @@ public partial class AppDialog : Window
         TitleText.Text = title;
         MessageText.Text = message;
         ConfirmButton.Content = confirmText;
+        CancelButton.Content = Services.LocalizationService.T("Str_Cancel");
         CancelButton.Visibility = showCancel ? Visibility.Visible : Visibility.Collapsed;
 
         ConfirmButton.Background = (System.Windows.Media.Brush)FindResource(isDanger ? "DangerBrush" : "AccentBrush");
     }
 
-    public static bool Confirm(Window? owner, string title, string message, string confirmText = "确定", bool isDanger = false)
+    public static bool Confirm(Window? owner, string title, string message, string? confirmText = null, bool isDanger = false)
     {
-        var dlg = new AppDialog(title, message, confirmText, showCancel: true, isDanger: isDanger);
+        var dlg = new AppDialog(title, message, confirmText ?? Services.LocalizationService.T("Str_Ok"), showCancel: true, isDanger: isDanger);
         if (owner is not null && owner.IsVisible)
             dlg.Owner = owner;
         else
@@ -29,9 +30,9 @@ public partial class AppDialog : Window
         return dlg.ShowDialog() == true;
     }
 
-    public static void ShowInfo(Window? owner, string title, string message, string okText = "知道了")
+    public static void ShowInfo(Window? owner, string title, string message, string? okText = null)
     {
-        var dlg = new AppDialog(title, message, okText, showCancel: false, isDanger: false);
+        var dlg = new AppDialog(title, message, okText ?? Services.LocalizationService.T("Str_GotIt"), showCancel: false, isDanger: false);
         if (owner is not null && owner.IsVisible)
             dlg.Owner = owner;
         else

@@ -9,8 +9,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>Mode</AssemblyName>
     <Product>Mode</Product>
-    <Version>1.0.0</Version>
-    <InformationalVersion>1.0</InformationalVersion>
+    <Version>1.1.0</Version>
+    <InformationalVersion>1.1</InformationalVersion>
     <RootNamespace>ModeSwitcher</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>

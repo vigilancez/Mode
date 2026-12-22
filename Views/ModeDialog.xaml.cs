@@ -33,7 +33,7 @@ public partial class ModeDialog : Window
 
         if (existing is not null)
         {
-            Title = $"编辑模式 - {existing.Name}";
+            Title = Services.LocalizationService.F("Str_ModeDialog_EditTitle", existing.Name);
             NameTextBox.Text = existing.Name;
             SelectedColor = string.IsNullOrWhiteSpace(existing.AccentColor) ? PresetColors[0] : existing.AccentColor;
             DelayTextBox.Text = existing.LaunchDelayMs.ToString();
@@ -41,7 +41,7 @@ public partial class ModeDialog : Window
         }
         else
         {
-            Title = "新建模式";
+            Title = Services.LocalizationService.T("Str_ModeDialog_NewTitle");
             SelectedColor = PresetColors[0];
             DelayTextBox.Text = defaultDelayMs.ToString();
         }
@@ -103,14 +103,14 @@ public partial class ModeDialog : Window
         var name = NameTextBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(name))
         {
-            AppDialog.ShowInfo(this, "提示", "请输入模式名称。");
+            AppDialog.ShowInfo(this, Services.LocalizationService.T("Str_Tip"), Services.LocalizationService.T("Str_ModeDialog_NameRequired"));
             NameTextBox.Focus();
             return;
         }
 
         if (!int.TryParse(DelayTextBox.Text.Trim(), out var delay) || delay < 0 || delay > 30000)
         {
-            AppDialog.ShowInfo(this, "提示", "启动间隔请输入 0 到 30000 之间的整数（毫秒）。");
+            AppDialog.ShowInfo(this, Services.LocalizationService.T("Str_Tip"), Services.LocalizationService.T("Str_ModeDialog_DelayInvalid"));
             DelayTextBox.Focus();
             return;
         }

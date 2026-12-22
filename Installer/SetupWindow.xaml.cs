@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -11,9 +12,12 @@ namespace ModeSetup;
 public partial class SetupWindow : Window
 {
     private const string AppName = "Mode";
-    private const string AppVersion = "1.0";
+    private const string AppVersion = "1.1";
     private const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Mode";
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+
+    private static readonly bool IsEn = !CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase);
+    private static string L(string zh, string en) => IsEn ? en : zh;
 
     private bool _installed;
     private string _installedExePath = "";
@@ -29,13 +33,31 @@ public partial class SetupWindow : Window
             AppName);
         InstallPathBox.Text = localPrograms;
 
+        ApplyLocalizedLabels(isUninstall);
+    }
+
+    private void ApplyLocalizedLabels(bool isUninstall)
+    {
         if (isUninstall)
         {
-            Title = "卸载 Mode";
-            HeaderTitle.Text = "卸载 Mode";
-            HeaderSubtitle.Text = "移除应用程序与系统快捷方式";
+            Title = L("卸载 Mode", "Uninstall Mode");
+            HeaderTitle.Text = L("卸载 Mode", "Uninstall Mode");
+            HeaderSubtitle.Text = L("移除应用程序与系统快捷方式", "Remove application files and shortcuts");
             InstallPanel.Visibility = Visibility.Collapsed;
             UninstallPanel.Visibility = Visibility.Visible;
+            RemoveConfigCheck.Content = L("同时删除个人模式配置与备份（%AppData%\\Mode）", "Also delete personal modes & backups (%AppData%\\Mode)");
+            UninstallButton.Content = L("确认卸载", "Uninstall");
+        }
+        else
+        {
+            Title = L("安装 Mode", "Install Mode");
+            HeaderTitle.Text = L("安装 Mode", "Install Mode");
+            HeaderSubtitle.Text = L($"轻量级 Windows 软件模式一键启动工具 · v{AppVersion}", $"Lightweight Windows App Mode Launcher · v{AppVersion}");
+            DesktopShortcutCheck.Content = L("创建桌面快捷方式", "Create Desktop shortcut");
+            StartMenuShortcutCheck.Content = L("创建开始菜单快捷方式", "Create Start Menu shortcut");
+            LaunchAfterCheck.Content = L("安装完成后立即启动 Mode", "Launch Mode after installation");
+            InstallButton.Content = L("立即安装", "Install");
+            CancelButton.Content = L("取消", "Cancel");
         }
     }
 
@@ -134,8 +156,8 @@ public partial class SetupWindow : Window
 
             _installed = true;
             _installedExePath = targetExe;
-            ShowStatus($"安装完成！已安装到：{installDir}");
-            InstallButton.Content = "完成";
+            ShowStatus(L($"安装完成！已安装到：{installDir}", $"Installation complete! Installed to: {installDir}"));
+            InstallButton.Content = L("完成", "Finish");
             CancelButton.Visibility = Visibility.Collapsed;
             InstallPathBox.IsEnabled = false;
             DesktopShortcutCheck.IsEnabled = false;
@@ -203,7 +225,7 @@ public partial class SetupWindow : Window
                 });
             }
 
-            System.Windows.MessageBox.Show(this, "Mode 已成功卸载。", "卸载完成", MessageBoxButton.OK, MessageBoxImage.Information);
+            System.Windows.MessageBox.Show(this, L("Mode 已成功卸载。", "Mode has been uninstalled."), L("卸载完成", "Uninstall Complete"), MessageBoxButton.OK, MessageBoxImage.Information);
             Close();
         }
         catch (Exception ex)

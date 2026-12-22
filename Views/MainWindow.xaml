@@ -191,7 +191,7 @@
                             Style="{StaticResource AccentIconButtonStyle}"
                             Width="32"
                             Height="32"
-                            ToolTip="新建模式"
+                            ToolTip="{DynamicResource Str_Tooltip_NewMode}"
                             Click="AddMode_Click">
                         <Path Data="M12,5 V19 M5,12 H19"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -218,7 +218,7 @@
                         Margin="0,10,0,0">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                         <Button Style="{StaticResource IconButtonStyle}"
-                                ToolTip="呼出快捷切换面板"
+                                ToolTip="{DynamicResource Str_Tooltip_QuickPanel}"
                                 Margin="0,0,6,0"
                                 Click="ShowQuickPanel_Click">
                             <Path Data="M13,2 L4,14 H11 L10,22 L20,10 H13 Z"
@@ -231,7 +231,7 @@
                         </Button>
 
                         <Button Style="{StaticResource IconButtonStyle}"
-                                ToolTip="设置"
+                                ToolTip="{DynamicResource Str_Tooltip_Settings}"
                                 Margin="0,0,6,0"
                                 Click="OpenSettings_Click">
                             <Viewbox Width="17" Height="17">
@@ -249,7 +249,7 @@
 
                         <Button x:Name="ThemeToggleButton"
                                 Style="{StaticResource IconButtonStyle}"
-                                ToolTip="切换到亮色模式"
+                                ToolTip="{DynamicResource Str_Tooltip_SwitchToLight}"
                                 Click="ToggleTheme_Click">
                             <Grid Width="17" Height="17">
                                 <!-- Sun icon (shown in Dark Mode to switch to Light) -->
@@ -347,12 +347,14 @@
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource TextPrimaryBrush}"
                                                TextTrimming="CharacterEllipsis" />
-                                    <TextBlock FontSize="11"
-                                               Foreground="{DynamicResource TextSecondaryBrush}"
-                                               Margin="0,2,0,0">
-                                        <Run Text="{Binding Items.Count, Mode=OneWay}" />
-                                        <Run Text=" 个软件" />
-                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                        <TextBlock Text="{Binding Items.Count, Mode=OneWay}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{DynamicResource Str_AppsSuffix}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </StackPanel>
                                 </StackPanel>
 
                                 <Border Grid.Column="2"
@@ -371,7 +373,7 @@
                                         Style="{StaticResource ModeLaunchIconButtonStyle}"
                                         VerticalAlignment="Center"
                                         Margin="6,0,0,0"
-                                        ToolTip="启动此模式"
+                                        ToolTip="{DynamicResource Str_Tooltip_LaunchMode}"
                                         Tag="{Binding}"
                                         Click="LaunchModeFromSidebar_Click">
                                     <Path Data="M7,4 L19,12 L7,20 Z"
@@ -416,7 +418,7 @@
                         <!-- Edit Mode Icon -->
                         <Button Style="{StaticResource IconButtonStyle}"
                                 Margin="0,0,6,0"
-                                ToolTip="编辑模式"
+                                ToolTip="{DynamicResource Str_Tooltip_EditMode}"
                                 Click="EditMode_Click">
                             <Path Data="M16.862,3.487 A2.1,2.1 0 0,1 19.832,6.457 L8.5,17.789 L4,19 L5.211,14.5 Z"
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -430,7 +432,7 @@
                         <!-- Delete Mode Icon -->
                         <Button Style="{StaticResource DangerIconButtonStyle}"
                                 Margin="0,0,10,0"
-                                ToolTip="删除模式"
+                                ToolTip="{DynamicResource Str_Tooltip_DeleteMode}"
                                 Click="DeleteMode_Click">
                             <Path Data="M3,6 H21 M8,6 V4 A1,1 0 0,1 9,3 H15 A1,1 0 0,1 16,4 V6 M19,6 L18,20 A2,2 0 0,1 16,22 H8 A2,2 0 0,1 6,20 L5,6 M10,11 V17 M14,11 V17"
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -448,7 +450,7 @@
                                 Style="{StaticResource AccentIconButtonStyle}"
                                 Width="42"
                                 Height="36"
-                                ToolTip="启动此模式"
+                                ToolTip="{DynamicResource Str_Tooltip_LaunchMode}"
                                 Click="LaunchCurrentMode_Click">
                             <Path Data="M6,4 L20,12 L6,20 Z"
                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -487,7 +489,7 @@
                             Width="32"
                             Height="32"
                             Margin="0,0,6,0"
-                            ToolTip="选择本地快捷方式 / 程序"
+                            ToolTip="{DynamicResource Str_Tooltip_AddFiles}"
                             Click="AddFiles_Click">
                         <Path Data="M12,5 V19 M5,12 H19"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -504,7 +506,7 @@
                             Width="32"
                             Height="32"
                             Margin="0,0,6,0"
-                            ToolTip="从已安装应用添加（支持微软商店应用）"
+                            ToolTip="{DynamicResource Str_Tooltip_AddInstalled}"
                             Click="AddInstalledApps_Click">
                         <Path Data="M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -519,7 +521,7 @@
                     <Button Style="{StaticResource IconButtonStyle}"
                             Width="32"
                             Height="32"
-                            ToolTip="刷新运行状态"
+                            ToolTip="{DynamicResource Str_Tooltip_RefreshRunning}"
                             Click="RefreshRunning_Click">
                         <Path Data="M21,12 A9,9 0 1,1 18.36,5.64 M21,4 V10 H15"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -533,7 +535,7 @@
                     </Button>
                 </StackPanel>
 
-                <TextBlock Text="支持直接拖入 .lnk / .exe / .url / .bat，拖动行可排序"
+                <TextBlock Text="{DynamicResource Str_Toolbar_Hint}"
                            HorizontalAlignment="Right"
                            VerticalAlignment="Center"
                            FontSize="12"
@@ -600,14 +602,14 @@
                                            Margin="0,0,10,0"
                                            Cursor="SizeAll"
                                            Foreground="{DynamicResource TextSecondaryBrush}"
-                                           ToolTip="按住上下拖动调整启动顺序" />
+                                           ToolTip="{DynamicResource Str_Tooltip_DragOrder}" />
 
                                 <!-- Enable Toggle -->
                                 <CheckBox Grid.Column="1"
                                           IsChecked="{Binding IsEnabled}"
                                           VerticalAlignment="Center"
                                           Margin="0,0,10,0"
-                                          ToolTip="启用/禁用此软件"
+                                          ToolTip="{DynamicResource Str_Tooltip_ToggleItem}"
                                           Click="ItemOptionChanged_Click" />
 
                                 <!-- App Icon -->
@@ -638,7 +640,7 @@
                                                 Margin="8,0,0,0"
                                                 VerticalAlignment="Center"
                                                 Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock Text="运行中"
+                                            <TextBlock Text="{DynamicResource Str_Badge_Running}"
                                                        FontSize="10.5"
                                                        FontWeight="SemiBold"
                                                        Foreground="{DynamicResource RunningFgBrush}" />
@@ -669,7 +671,7 @@
                                               IsChecked="{Binding RunAsAdmin}"
                                               VerticalAlignment="Center"
                                               Margin="4,0,6,0"
-                                              ToolTip="以管理员身份运行"
+                                              ToolTip="{DynamicResource Str_Tooltip_RunAsAdmin}"
                                               Click="ItemOptionChanged_Click">
                                     <Path Data="M12,3 L4,6.5 V11.5 C4,16.5 7.4,20.5 12,22 C16.6,20.5 20,16.5 20,11.5 V6.5 Z"
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
@@ -686,7 +688,7 @@
                                         Width="30"
                                         Height="30"
                                         Margin="0,0,4,0"
-                                        ToolTip="单独启动测试"
+                                        ToolTip="{DynamicResource Str_Tooltip_LaunchSingle}"
                                         Tag="{Binding}"
                                         Click="LaunchSingleItem_Click">
                                     <Path Data="M7,4 L19,12 L7,20 Z"
@@ -702,7 +704,7 @@
                                         Style="{StaticResource DangerIconButtonStyle}"
                                         Width="30"
                                         Height="30"
-                                        ToolTip="从当前模式移除"
+                                        ToolTip="{DynamicResource Str_Tooltip_RemoveItem}"
                                         Tag="{Binding}"
                                         Click="RemoveItem_Click">
                                     <Path Data="M6,6 L18,18 M18,6 L6,18"
@@ -727,12 +729,12 @@
                         BorderThickness="1.5"
                         Visibility="Collapsed">
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
-                        <TextBlock Text="把软件快捷方式拖到这里"
+                        <TextBlock Text="{DynamicResource Str_Empty_Title}"
                                    FontSize="17"
                                    FontWeight="SemiBold"
                                    HorizontalAlignment="Center"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="支持桌面 .lnk 快捷方式、.exe 程序、Steam .url 游戏链接以及 .bat / .cmd 脚本"
+                        <TextBlock Text="{DynamicResource Str_Empty_Subtitle}"
                                    FontSize="12.5"
                                    HorizontalAlignment="Center"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
@@ -741,7 +743,7 @@
                                 Width="42"
                                 Height="42"
                                 HorizontalAlignment="Center"
-                                ToolTip="选择文件添加"
+                                ToolTip="{DynamicResource Str_Tooltip_SelectFiles}"
                                 Click="AddFiles_Click">
                             <Path Data="M12,5 V19 M5,12 H19"
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -764,7 +766,7 @@
                         Opacity="0.92"
                         IsHitTestVisible="False"
                         Visibility="Collapsed">
-                    <TextBlock Text="松开鼠标即可添加到当前模式"
+                    <TextBlock Text="{DynamicResource Str_Drop_Overlay}"
                                FontSize="18"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource AccentBrush}"
@@ -780,7 +782,7 @@
                     BorderThickness="0,1,0,0"
                     Padding="20,8">
                 <TextBlock x:Name="StatusText"
-                           Text="就绪 — 关闭窗口将最小化到系统托盘继续运行"
+                           Text="{DynamicResource Str_Status_Ready}"
                            FontSize="12"
                            Foreground="{DynamicResource TextSecondaryBrush}" />
             </Border>

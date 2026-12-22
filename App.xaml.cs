@@ -58,6 +58,7 @@ public partial class App : System.Windows.Application
         AutoStartService.MigrateLegacyEntryIfNeeded();
 
         Config = ConfigService.Load();
+        ApplyLanguage(Config.Language);
         bool initialDark = Config.IsDarkTheme ?? ThemeHelper.IsDarkMode();
         Config.IsDarkTheme = initialDark;
         ApplyTheme(initialDark);
@@ -107,6 +108,16 @@ public partial class App : System.Windows.Application
 
     public bool IsDarkTheme => Config?.IsDarkTheme ?? ThemeHelper.IsDarkMode();
 
+    public void ApplyLanguage(string? languageCode)
+    {
+        LocalizationService.ApplyLanguage(languageCode, Resources);
+        if (Tray is not null && Modes is not null)
+        {
+            Tray.RebuildMenu(Modes);
+        }
+        _mainWindow?.RefreshLocalizedText();
+    }
+
     public void ApplyTheme(bool isDark)
     {
 #pragma warning disable WPF0001
@@ -122,7 +133,7 @@ public partial class App : System.Windows.Application
         ApplyTheme(nextDark);
         SaveConfigOnly();
         _mainWindow?.UpdateThemeIcon(nextDark);
-        _mainWindow?.SetStatus(nextDark ? "已切换到暗色模式" : "已切换到亮色模式");
+        _mainWindow?.SetStatus(LocalizationService.T(nextDark ? "Str_Status_SwitchedDark" : "Str_Status_SwitchedLight"));
     }
 
     public void SaveConfigOnly()
@@ -149,7 +160,7 @@ public partial class App : System.Windows.Application
         {
             var msg = string.Join("\n", failures);
             _mainWindow?.SetStatus(failures[0]);
-            Tray.ShowBalloon("快捷键冲突提示", msg, System.Windows.Forms.ToolTipIcon.Warning);
+            Tray.ShowBalloon(LocalizationService.T("Str_Tray_HotkeyConflictTitle"), msg, System.Windows.Forms.ToolTipIcon.Warning);
         }
     }
 
@@ -202,8 +213,9 @@ public partial class App : System.Windows.Application
 
         if (win.ShowDialog() == true)
         {
+            ApplyLanguage(Config.Language);
             SaveAndRefreshAll();
-            _mainWindow?.SetStatus("设置已保存");
+            _mainWindow?.SetStatus(LocalizationService.T("Str_Status_SettingsSaved"));
         }
     }
 
@@ -212,6 +224,11 @@ public partial class App : System.Windows.Application
         Config.PanelHotkey = imported.PanelHotkey;
         Config.DefaultLaunchDelayMs = imported.DefaultLaunchDelayMs;
         Config.StartupBehavior = imported.StartupBehavior;
+        if (!string.IsNullOrWhiteSpace(imported.Language))
+        {
+            Config.Language = imported.Language;
+            ApplyLanguage(Config.Language);
+        }
         if (imported.IsDarkTheme.HasValue)
         {
             Config.IsDarkTheme = imported.IsDarkTheme;
@@ -232,14 +249,14 @@ public partial class App : System.Windows.Application
         Engine.RefreshRunningStates(Modes);
         SaveAndRefreshAll();
         _mainWindow?.ResetSelectionAfterReload();
-        _mainWindow?.SetStatus($"已导入配置（共 {Modes.Count} 个模式）");
+        _mainWindow?.SetStatus(LocalizationService.F("Str_Status_Imported", Modes.Count));
     }
 
     public async Task LaunchModeAsync(ModeProfile mode, bool showTrayBalloon)
     {
-        _mainWindow?.SetStatus($"正在启动「{mode.Name}」...");
+        _mainWindow?.SetStatus(LocalizationService.F("Str_Status_LaunchingMode", mode.Name));
         var report = await Engine.LaunchModeAsync(mode);
-        var summary = $"「{report.ModeName}」：{report.ToSummary()}";
+        var summary = $"{report.ModeName}: {report.ToSummary()}";
 
         _mainWindow?.SetStatus(summary);
 
@@ -248,7 +265,7 @@ public partial class App : System.Windows.Application
             var icon = report.FailedItems.Count > 0
                 ? System.Windows.Forms.ToolTipIcon.Warning
                 : System.Windows.Forms.ToolTipIcon.Info;
-            Tray.ShowBalloon($"已切换：{report.ModeName}", report.ToSummary(), icon);
+            Tray.ShowBalloon(LocalizationService.F("Str_Tray_SwitchedTitle", report.ModeName), report.ToSummary(), icon);
         }
     }
 

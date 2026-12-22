@@ -76,7 +76,7 @@ public partial class InstalledAppsDialog : Window
 
         AppsListBox.ItemsSource = filtered;
         int storeCount = _allApps.Count(a => a.IsStoreApp);
-        CountHintText.Text = $"显示 {filtered.Count} 项（共 {_allApps.Count} 个已安装应用，其中 {storeCount} 个微软商店应用）";
+        CountHintText.Text = LocalizationService.F("Str_AppsDialog_CountHint", filtered.Count, _allApps.Count, storeCount);
         UpdateSelectionSummary();
     }
 
@@ -100,7 +100,7 @@ public partial class InstalledAppsDialog : Window
     private void UpdateSelectionSummary()
     {
         int count = _allApps.Count(a => a.IsSelected && !a.AlreadyInMode);
-        SelectedCountText.Text = $"已选择 {count} 个应用";
+        SelectedCountText.Text = LocalizationService.F("Str_AppsDialog_SelectedCount", count);
         ConfirmButton.IsEnabled = count > 0;
     }
 

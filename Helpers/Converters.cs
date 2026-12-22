@@ -78,11 +78,11 @@ public class ItemKindLabelConverter : IValueConverter
         return value is LaunchItemKind kind
             ? kind switch
             {
-                LaunchItemKind.UrlShortcut => "URL",
-                LaunchItemKind.Script => "脚本",
-                LaunchItemKind.Shortcut => "快捷方式",
-                LaunchItemKind.StoreApp => "商店应用",
-                _ => "程序"
+                LaunchItemKind.UrlShortcut => Services.LocalizationService.T("Str_Kind_Url"),
+                LaunchItemKind.Script => Services.LocalizationService.T("Str_Kind_Script"),
+                LaunchItemKind.Shortcut => Services.LocalizationService.T("Str_Kind_Shortcut"),
+                LaunchItemKind.StoreApp => Services.LocalizationService.T("Str_Kind_StoreApp"),
+                _ => Services.LocalizationService.T("Str_Kind_Executable")
             }
             : "";
     }

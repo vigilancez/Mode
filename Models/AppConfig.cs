@@ -40,6 +40,7 @@ public class AppConfig
     public bool StartWithWindows { get; set; } = false;
     public StartupDisplayMode StartupBehavior { get; set; } = StartupDisplayMode.MainWindowCenter;
     public bool? IsDarkTheme { get; set; } = null;
+    public string Language { get; set; } = "auto";
     public int DefaultLaunchDelayMs { get; set; } = 300;
     public List<ModeProfile> Modes { get; set; } = [];
 }

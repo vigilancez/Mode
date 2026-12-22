@@ -18,7 +18,9 @@ public class InstalledAppEntry : NotifyBase
     public required bool IsStoreApp { get; init; }
     public bool AlreadyInMode { get; init; }
 
-    public string KindLabel => IsStoreApp ? "商店应用" : "桌面应用";
+    public string KindLabel => IsStoreApp
+        ? LocalizationService.T("Str_Kind_StoreApp")
+        : LocalizationService.T("Str_Kind_DesktopApp");
 
     public bool IsSelected
     {

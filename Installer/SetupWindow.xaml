@@ -23,7 +23,7 @@
                            FontWeight="Bold"
                            Foreground="{DynamicResource TextPrimaryBrush}" />
                 <TextBlock x:Name="HeaderSubtitle"
-                           Text="轻量级 Windows 软件模式一键启动工具 · v1.0"
+                           Text="轻量级 Windows 软件模式一键启动工具 · v1.1"
                            FontSize="12.5"
                            Foreground="{DynamicResource TextSecondaryBrush}"
                            Margin="0,3,0,0" />

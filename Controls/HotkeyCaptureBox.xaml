@@ -15,14 +15,14 @@
                  Padding="10,0"
                  FontSize="13"
                  Cursor="Hand"
-                 ToolTip="点击后直接按下快捷键组合（例如 Alt+M 或 Ctrl+Alt+1）"
+                 ToolTip="{DynamicResource Str_Hotkey_Tooltip}"
                  PreviewKeyDown="InputBox_PreviewKeyDown"
                  GotFocus="InputBox_GotFocus"
                  LostFocus="InputBox_LostFocus" />
 
         <Button x:Name="ClearButton"
                 Grid.Column="1"
-                Content="清除"
+                Content="{DynamicResource Str_Clear}"
                 Height="34"
                 Padding="10,0"
                 Margin="6,0,0,0"

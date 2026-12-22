@@ -44,7 +44,7 @@ public class HotkeyService : IDisposable
         {
             if (!RegisterHotkey(config.PanelHotkey, onTogglePanel))
             {
-                failures.Add($"切换面板快捷键 ({config.PanelHotkey}) 注册失败，可能与其他软件冲突");
+                failures.Add(LocalizationService.F("Str_Hotkey_PanelFail", config.PanelHotkey));
             }
         }
 
@@ -56,7 +56,7 @@ public class HotkeyService : IDisposable
             var capturedMode = mode;
             if (!RegisterHotkey(mode.Hotkey, () => onLaunchMode(capturedMode)))
             {
-                failures.Add($"模式「{mode.Name}」快捷键 ({mode.Hotkey}) 注册失败，可能已被占用");
+                failures.Add(LocalizationService.F("Str_Hotkey_ModeFail", mode.Name, mode.Hotkey));
             }
         }
 

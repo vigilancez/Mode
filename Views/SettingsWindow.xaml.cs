@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using ModeSwitcher.Models;
 using ModeSwitcher.Services;
 
@@ -11,6 +12,8 @@ public partial class SettingsWindow : Window
     private readonly App _app;
     private readonly AppConfig _config;
     private readonly ConfigService _configService;
+    private readonly string _originalLanguage;
+    private bool _initializing = true;
 
     public SettingsWindow(App app, AppConfig config, ConfigService configService)
     {
@@ -19,12 +22,20 @@ public partial class SettingsWindow : Window
         _app = app;
         _config = config;
         _configService = configService;
+        _originalLanguage = config.Language;
 
         RefreshFields();
+        _initializing = false;
     }
 
     private void RefreshFields()
     {
+        LanguageCombo.SelectedIndex = _config.Language switch
+        {
+            "zh-CN" => 1,
+            "en-US" => 2,
+            _ => 0
+        };
         PanelHotkeyBox.Hotkey = _config.PanelHotkey;
         DefaultDelayBox.Text = _config.DefaultLaunchDelayMs.ToString();
         AutoStartCheckBox.IsChecked = AutoStartService.IsEnabled() || _config.StartWithWindows;
@@ -38,13 +49,34 @@ public partial class SettingsWindow : Window
         ConfigPathText.ToolTip = _configService.ConfigFilePath;
     }
 
+    private string GetSelectedLanguageCode()
+    {
+        return LanguageCombo.SelectedIndex switch
+        {
+            1 => "zh-CN",
+            2 => "en-US",
+            _ => "auto"
+        };
+    }
+
+    private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initializing)
+            return;
+
+        // Live preview immediately across the whole app!
+        _app.ApplyLanguage(GetSelectedLanguageCode());
+    }
+
     private void ExportConfig_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "导出配置文件",
-            Filter = "JSON 配置文件 (*.json)|*.json|所有文件 (*.*)|*.*",
-            FileName = $"Mode_配置_{DateTime.Now:yyyyMMdd}.json",
+            Title = LocalizationService.T("Str_Settings_ExportTitle"),
+            Filter = LocalizationService.T("Str_Settings_JsonFilter"),
+            FileName = LocalizationService.IsEnglish
+                ? $"Mode_Config_{DateTime.Now:yyyyMMdd}.json"
+                : $"Mode_配置_{DateTime.Now:yyyyMMdd}.json",
             DefaultExt = ".json"
         };
 
@@ -55,11 +87,11 @@ public partial class SettingsWindow : Window
         {
             _app.SaveConfigOnly();
             _configService.ExportToFile(_config, dlg.FileName);
-            AppDialog.ShowInfo(this, "导出成功", $"配置已成功导出至：\n{dlg.FileName}");
+            AppDialog.ShowInfo(this, LocalizationService.T("Str_Settings_ExportSuccessTitle"), LocalizationService.F("Str_Settings_ExportSuccessMsg", dlg.FileName));
         }
         catch (Exception ex)
         {
-            AppDialog.ShowInfo(this, "错误", $"导出配置失败：{ex.Message}");
+            AppDialog.ShowInfo(this, LocalizationService.T("Str_Error"), LocalizationService.F("Str_Settings_ExportFailMsg", ex.Message));
         }
     }
 
@@ -67,8 +99,8 @@ public partial class SettingsWindow : Window
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "选择要导入的配置文件",
-            Filter = "JSON 配置文件 (*.json)|*.json|所有文件 (*.*)|*.*",
+            Title = LocalizationService.T("Str_Settings_ImportTitle"),
+            Filter = LocalizationService.T("Str_Settings_JsonFilter"),
             Multiselect = false
         };
 
@@ -78,7 +110,7 @@ public partial class SettingsWindow : Window
         var (imported, error) = _configService.ReadFromFile(dlg.FileName);
         if (imported is null)
         {
-            AppDialog.ShowInfo(this, "导入失败", error ?? "无法读取所选配置文件。");
+            AppDialog.ShowInfo(this, LocalizationService.T("Str_Settings_ImportFailTitle"), error ?? LocalizationService.T("Str_Settings_ImportFailDefault"));
             return;
         }
 
@@ -87,28 +119,30 @@ public partial class SettingsWindow : Window
 
         if (!AppDialog.Confirm(
             this,
-            "确认导入配置",
-            $"即将导入 {modeCount} 个模式（共 {itemCount} 个软件）并覆盖当前配置。\n覆盖前会自动将当前配置备份到 backups 目录，确定继续吗？",
-            confirmText: "导入并覆盖"))
+            LocalizationService.T("Str_Settings_ImportConfirmTitle"),
+            LocalizationService.F("Str_Settings_ImportConfirmMsg", modeCount, itemCount),
+            confirmText: LocalizationService.T("Str_Settings_ImportConfirmBtn")))
             return;
 
         try
         {
             var backupPath = _configService.CreateBackup();
             _app.ApplyImportedConfig(imported);
+            _initializing = true;
             RefreshFields();
+            _initializing = false;
 
             var backupHint = string.IsNullOrWhiteSpace(backupPath)
                 ? ""
-                : $"\n\n旧配置已自动备份至：\n{backupPath}";
+                : LocalizationService.F("Str_Settings_ImportBackupHint", backupPath);
             AppDialog.ShowInfo(
                 this,
-                "导入成功",
-                $"配置导入成功，已加载 {modeCount} 个模式（共 {itemCount} 个软件）。{backupHint}");
+                LocalizationService.T("Str_Settings_ImportSuccessTitle"),
+                LocalizationService.F("Str_Settings_ImportSuccessMsg", modeCount, itemCount) + backupHint);
         }
         catch (Exception ex)
         {
-            AppDialog.ShowInfo(this, "错误", $"导入配置时发生错误：{ex.Message}");
+            AppDialog.ShowInfo(this, LocalizationService.T("Str_Error"), LocalizationService.F("Str_Settings_ImportErrorMsg", ex.Message));
         }
     }
 
@@ -125,19 +159,26 @@ public partial class SettingsWindow : Window
         }
         catch (Exception ex)
         {
-            AppDialog.ShowInfo(this, "错误", $"无法打开目录：{ex.Message}");
+            AppDialog.ShowInfo(this, LocalizationService.T("Str_Error"), LocalizationService.F("Str_Settings_OpenDirFail", ex.Message));
         }
+    }
+
+    private void CancelButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Revert live language preview if user cancels
+        _app.ApplyLanguage(_originalLanguage);
     }
 
     private void SaveButton_Click(object sender, RoutedEventArgs e)
     {
         if (!int.TryParse(DefaultDelayBox.Text.Trim(), out var delay) || delay < 0 || delay > 30000)
         {
-            AppDialog.ShowInfo(this, "提示", "默认启动间隔请输入 0 到 30000 之间的整数。");
+            AppDialog.ShowInfo(this, LocalizationService.T("Str_Tip"), LocalizationService.T("Str_Settings_DelayInvalid"));
             DefaultDelayBox.Focus();
             return;
         }
 
+        _config.Language = GetSelectedLanguageCode();
         _config.PanelHotkey = PanelHotkeyBox.Hotkey.Trim();
         _config.DefaultLaunchDelayMs = delay;
         _config.StartupBehavior = StartupBehaviorCombo.SelectedIndex switch
@@ -151,7 +192,7 @@ public partial class SettingsWindow : Window
 
         if (!AutoStartService.SetEnabled(wantAutoStart))
         {
-            AppDialog.ShowInfo(this, "提示", "写入开机自启注册表失败，但其他设置已保存。");
+            AppDialog.ShowInfo(this, LocalizationService.T("Str_Tip"), LocalizationService.T("Str_Settings_AutoStartFail"));
         }
 
         DialogResult = true;

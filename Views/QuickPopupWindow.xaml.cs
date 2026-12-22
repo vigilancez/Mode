@@ -35,10 +35,10 @@ public partial class QuickPopupWindow : Window
             int enabled = m.Items.Count(i => i.IsEnabled);
             int running = m.Items.Count(i => i.IsEnabled && i.IsRunning);
             string sub = enabled == 0
-                ? "暂未添加软件"
+                ? Services.LocalizationService.T("Str_Quick_EmptySub")
                 : running > 0
-                    ? $"{enabled} 个软件 · {running} 个运行中"
-                    : $"{enabled} 个软件待启动";
+                    ? Services.LocalizationService.F("Str_Quick_RunningSub", enabled, running)
+                    : Services.LocalizationService.F("Str_Quick_ReadySub", enabled);
             return new QuickModeCardVm { Mode = m, Subtitle = sub };
         }).ToList();
 

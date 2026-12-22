@@ -44,7 +44,7 @@
                                VerticalAlignment="Center"
                                FontSize="11"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBlock Text="选择要启动的模式"
+                    <TextBlock Text="{DynamicResource Str_Quick_Header}"
                                FontSize="14"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -151,7 +151,7 @@
                             Background="Transparent"
                             BorderThickness="0"
                             Cursor="Hand"
-                            ToolTip="打开主管理窗口"
+                            ToolTip="{DynamicResource Str_Quick_OpenMainTooltip}"
                             Click="OpenManage_Click">
                         <Path Data="M4,6 H20 M4,12 H20 M4,18 H20"
                               Stroke="{DynamicResource TextSecondaryBrush}"
@@ -162,7 +162,7 @@
                               Height="15"
                               Stretch="Uniform" />
                     </Button>
-                    <TextBlock Text="点击任意模式即可一键启动"
+                    <TextBlock Text="{DynamicResource Str_Quick_FooterHint}"
                                VerticalAlignment="Center"
                                FontSize="11.5"
                                Foreground="{DynamicResource TextSecondaryBrush}" />

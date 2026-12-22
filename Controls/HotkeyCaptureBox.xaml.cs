@@ -34,12 +34,14 @@ public partial class HotkeyCaptureBox : System.Windows.Controls.UserControl
 
     private void RefreshDisplay()
     {
-        InputBox.Text = string.IsNullOrWhiteSpace(Hotkey) ? "未绑定（点击录入）" : Hotkey;
+        InputBox.Text = string.IsNullOrWhiteSpace(Hotkey) ? HotkeyServiceUnbound() : Hotkey;
     }
+
+    private static string HotkeyServiceUnbound() => LocalizationService.T("Str_Hotkey_Unbound");
 
     private void InputBox_GotFocus(object sender, RoutedEventArgs e)
     {
-        InputBox.Text = string.IsNullOrWhiteSpace(Hotkey) ? "请按下快捷键组合..." : Hotkey;
+        InputBox.Text = string.IsNullOrWhiteSpace(Hotkey) ? LocalizationService.T("Str_Hotkey_Listening") : Hotkey;
     }
 
     private void InputBox_LostFocus(object sender, RoutedEventArgs e)
@@ -78,7 +80,7 @@ public partial class HotkeyCaptureBox : System.Windows.Controls.UserControl
         bool isFunctionKey = key >= Key.F1 && key <= Key.F24;
         if (mods == ModifierKeys.None && !isFunctionKey)
         {
-            InputBox.Text = "请配合 Ctrl / Alt / Shift 使用";
+            InputBox.Text = LocalizationService.T("Str_Hotkey_NeedModifier");
             return;
         }
 

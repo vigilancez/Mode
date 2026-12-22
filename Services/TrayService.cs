@@ -54,8 +54,8 @@ public class TrayService : IDisposable
             {
                 var captured = mode;
                 var label = string.IsNullOrWhiteSpace(mode.Hotkey)
-                    ? $"启动：{mode.Name}"
-                    : $"启动：{mode.Name}  ({mode.Hotkey})";
+                    ? LocalizationService.F("Str_Tray_LaunchPrefix", mode.Name)
+                    : $"{LocalizationService.F("Str_Tray_LaunchPrefix", mode.Name)}  ({mode.Hotkey})";
 
                 var item = new ToolStripMenuItem(label);
                 item.Click += (_, _) => LaunchModeRequested?.Invoke(captured);
@@ -64,17 +64,17 @@ public class TrayService : IDisposable
             _menu.Items.Add(new ToolStripSeparator());
         }
 
-        var openItem = new ToolStripMenuItem("打开管理窗口");
+        var openItem = new ToolStripMenuItem(LocalizationService.T("Str_Tray_OpenMain"));
         openItem.Click += (_, _) => OpenMainWindowRequested?.Invoke();
         _menu.Items.Add(openItem);
 
-        var settingsItem = new ToolStripMenuItem("设置");
+        var settingsItem = new ToolStripMenuItem(LocalizationService.T("Str_Tray_Settings"));
         settingsItem.Click += (_, _) => OpenSettingsRequested?.Invoke();
         _menu.Items.Add(settingsItem);
 
         _menu.Items.Add(new ToolStripSeparator());
 
-        var exitItem = new ToolStripMenuItem("退出");
+        var exitItem = new ToolStripMenuItem(LocalizationService.T("Str_Tray_Exit"));
         exitItem.Click += (_, _) => ExitRequested?.Invoke();
         _menu.Items.Add(exitItem);
     }

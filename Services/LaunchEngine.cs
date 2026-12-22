@@ -15,10 +15,12 @@ public record LaunchReport(
     public string ToSummary()
     {
         var parts = new List<string>();
-        if (LaunchedCount > 0) parts.Add($"已启动 {LaunchedCount} 个");
-        if (SkippedCount > 0) parts.Add($"跳过 {SkippedCount} 个已运行");
-        if (FailedItems.Count > 0) parts.Add($"失败 {FailedItems.Count} 个");
-        return parts.Count == 0 ? "该模式暂无启用的软件" : string.Join("，", parts);
+        if (LaunchedCount > 0) parts.Add(LocalizationService.F("Str_Report_Launched", LaunchedCount));
+        if (SkippedCount > 0) parts.Add(LocalizationService.F("Str_Report_Skipped", SkippedCount));
+        if (FailedItems.Count > 0) parts.Add(LocalizationService.F("Str_Report_Failed", FailedItems.Count));
+        return parts.Count == 0
+            ? LocalizationService.T("Str_Report_Empty")
+            : string.Join(LocalizationService.T("Str_Report_Separator"), parts);
     }
 }
 
