@@ -282,6 +282,8 @@
 
     .app-shell {
       position: relative;
+      max-width: 900px;
+      margin: 0 auto;
       border-radius: 16px;
       background: var(--bg-elev);
       border: 1px solid var(--border-strong);
@@ -320,8 +322,8 @@
 
     .app-body {
       display: grid;
-      grid-template-columns: 240px 1fr;
-      min-height: 430px;
+      grid-template-columns: 236px 1fr;
+      min-height: 550px;
     }
 
     .app-sidebar {
@@ -486,19 +488,44 @@
 
     .launch-big-btn:hover { background: var(--accent-hover); }
 
+    .demo-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .demo-toolbar-icons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .demo-tool-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+    }
+
     .software-rows {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       flex: 1;
-      padding-bottom: 16px;
+      padding-bottom: 18px;
     }
 
     .sw-row {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 10px 14px;
+      padding: 12px 14px;
       border-radius: 10px;
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -508,15 +535,22 @@
     .sw-row:hover { background: var(--bg-card-hover); }
 
     .sw-icon {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 8px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
       display: grid;
       place-items: center;
-      font-weight: 700;
-      font-size: 13px;
-      color: #fff;
       flex-shrink: 0;
+      padding: 4px;
+    }
+
+    .sw-icon img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      border-radius: 4px;
     }
 
     .sw-meta {
@@ -931,6 +965,15 @@
               </button>
             </div>
 
+            <div class="demo-toolbar">
+              <div class="demo-toolbar-icons">
+                <span class="demo-tool-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+                <span class="demo-tool-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></span>
+                <span class="demo-tool-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v6h-6"/></svg></span>
+              </div>
+              <span data-i18n="toolbar_hint">支持直接拖入 .lnk / .exe / .url / .bat，拖动行可排序</span>
+            </div>
+
             <div class="software-rows" id="demoSoftwareRows"></div>
 
             <div class="app-statusbar" id="demoStatus"></div>
@@ -1077,6 +1120,7 @@
         meta_mit: "MIT 开源免费",
         demo_hint: '可互动演示：直接点击下方左侧模式、蓝色启动键，或按 <span class="kbd">Alt</span>+<span class="kbd">M</span> 体验居中快捷切换面板',
         demo_reset: "重置状态",
+        toolbar_hint: "支持直接拖入 .lnk / .exe / .url / .bat，拖动行可排序",
         quick_header: "选择要启动的模式",
         quick_footer: "点击任意模式即可一键启动",
         feat_heading: "克制设计，直击日常效率痛点",
@@ -1125,6 +1169,7 @@
         meta_mit: "Open Source (MIT)",
         demo_hint: 'Interactive demo: click any mode, hit the blue launch button, or press <span class="kbd">Alt</span>+<span class="kbd">M</span> to try the centered Quick Switcher',
         demo_reset: "Reset Demo",
+        toolbar_hint: "Drop .lnk / .exe / .url / .bat here, drag rows to reorder",
         quick_header: "Select a Mode to Launch",
         quick_footer: "Click any mode to launch immediately",
         feat_heading: "Minimalist craft, built for daily speed",
@@ -1167,9 +1212,10 @@
         nameZh: "游戏模式", nameEn: "Gaming",
         color: "#8B5CF6", delay: 300, hotkey: "Ctrl+Alt+1",
         apps: [
-          { name: "UU 加速器", nameEn: "UU Booster", tag: "UU", bg: "#0EA5E9", kindZh: "快捷方式", kindEn: "Shortcut", path: "C:\\Program Files\\NetEase\\UU\\uu.exe", running: false, admin: true },
-          { name: "Steam", nameEn: "Steam", tag: "ST", bg: "#1E3A8A", kindZh: "程序", kindEn: "App", path: "C:\\Program Files (x86)\\Steam\\steam.exe", running: true, admin: false },
-          { name: "KOOK", nameEn: "Discord / KOOK", tag: "KK", bg: "#10B981", kindZh: "快捷方式", kindEn: "Shortcut", path: "C:\\Users\\AppData\\Local\\KOOK\\KOOK.exe", running: false, admin: false }
+          { name: "UU 加速器", nameEn: "UU Booster", icon: "icons/uu.png", kindZh: "快捷方式", kindEn: "Shortcut", path: "C:\\Program Files\\NetEase\\UU\\uu.exe", running: false, admin: true },
+          { name: "Steam", nameEn: "Steam", icon: "icons/steam.png", kindZh: "程序", kindEn: "App", path: "C:\\Program Files (x86)\\Steam\\steam.exe", running: true, admin: false },
+          { name: "KOOK", nameEn: "KOOK", icon: "icons/kook.png", kindZh: "快捷方式", kindEn: "Shortcut", path: "C:\\Users\\AppData\\Local\\KOOK\\KOOK.exe", running: false, admin: false },
+          { name: "Google Chrome", nameEn: "Google Chrome", icon: "icons/chrome.png", kindZh: "程序", kindEn: "App", path: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", running: false, admin: false }
         ]
       },
       {
@@ -1177,9 +1223,10 @@
         nameZh: "工作模式", nameEn: "Work",
         color: "#0EA5E9", delay: 300, hotkey: "Ctrl+Alt+2",
         apps: [
-          { name: "Quicker", nameEn: "Quicker", tag: "QK", bg: "#2563EB", kindZh: "程序", kindEn: "App", path: "C:\\Program Files\\Quicker\\Quicker.exe", running: true, admin: false },
-          { name: "PixPin", nameEn: "PixPin", tag: "PP", bg: "#3B82F6", kindZh: "程序", kindEn: "App", path: "C:\\Tools\\PixPin\\PixPin.exe", running: false, admin: false },
-          { name: "网易有道翻译", nameEn: "Youdao Dict", tag: "YD", bg: "#EF4444", kindZh: "快捷方式", kindEn: "Shortcut", path: "C:\\Program Files\\Youdao\\YoudaoDict.exe", running: false, admin: false }
+          { name: "Quicker", nameEn: "Quicker", icon: "icons/quicker.png", kindZh: "程序", kindEn: "App", path: "C:\\Program Files\\Quicker\\Quicker.exe", running: true, admin: false },
+          { name: "PixPin", nameEn: "PixPin", icon: "icons/pixpin.png", kindZh: "程序", kindEn: "App", path: "C:\\Users\\AppData\\Local\\Programs\\PixPin\\PixPin.exe", running: false, admin: false },
+          { name: "网易有道翻译", nameEn: "Youdao Dict", icon: "icons/youdao.png", kindZh: "快捷方式", kindEn: "Shortcut", path: "C:\\Users\\AppData\\Local\\youdao\\dict\\Application\\YoudaoDict.exe", running: false, admin: false },
+          { name: "Visual Studio Code", nameEn: "Visual Studio Code", icon: "icons/vscode.png", kindZh: "程序", kindEn: "App", path: "C:\\Users\\AppData\\Local\\Programs\\VS Code\\Code.exe", running: false, admin: false }
         ]
       },
       {
@@ -1187,9 +1234,10 @@
         nameZh: "AI 模式", nameEn: "AI Workspace",
         color: "#F59E0B", delay: 250, hotkey: "",
         apps: [
-          { name: "ChatGPT", nameEn: "ChatGPT", tag: "AI", bg: "#111827", kindZh: "商店应用", kindEn: "Store App", path: "OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0!App", running: false, admin: false },
-          { name: "VS Code", nameEn: "VS Code", tag: "VS", bg: "#0284C7", kindZh: "程序", kindEn: "App", path: "C:\\Users\\AppData\\Local\\Programs\\VS Code\\Code.exe", running: false, admin: false },
-          { name: "Notion", nameEn: "Notion", tag: "NT", bg: "#334155", kindZh: "商店应用", kindEn: "Store App", path: "Notion.Desktop_8wekyb3d8bbwe!App", running: false, admin: false }
+          { name: "ChatGPT", nameEn: "ChatGPT", icon: "icons/chatgpt.png", kindZh: "商店应用", kindEn: "Store App", path: "OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0!App", running: false, admin: false },
+          { name: "Visual Studio Code", nameEn: "Visual Studio Code", icon: "icons/vscode.png", kindZh: "程序", kindEn: "App", path: "C:\\Users\\AppData\\Local\\Programs\\VS Code\\Code.exe", running: false, admin: false },
+          { name: "Google Chrome", nameEn: "Google Chrome", icon: "icons/chrome.png", kindZh: "程序", kindEn: "App", path: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", running: false, admin: false },
+          { name: "Microsoft Edge", nameEn: "Microsoft Edge", icon: "icons/edge.png", kindZh: "程序", kindEn: "App", path: "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", running: false, admin: false }
         ]
       }
     ];
@@ -1250,7 +1298,7 @@
         const row = document.createElement("div");
         row.className = "sw-row";
         row.innerHTML = `
-          <div class="sw-icon" style="background:${app.bg}">${app.tag}</div>
+          <div class="sw-icon"><img src="${app.icon}" alt="${app.name}" /></div>
           <div class="sw-meta">
             <div class="sw-title-row">
               <span class="sw-name">${lang === "zh" ? app.name : app.nameEn}</span>
