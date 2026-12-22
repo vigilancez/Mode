@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Mode_Setup</AssemblyName>
+    <RootNamespace>ModeSetup</RootNamespace>
+    <Product>Mode Setup</Product>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>..\Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\Assets\app.ico" LogicalName="ModeSetup.app.ico" />
+    <EmbeddedResource Include="..\publish\app\Mode.exe" LogicalName="ModeSetup.payload.Mode.exe" Condition="Exists('..\publish\app\Mode.exe')" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,31 @@
+<UserControl x:Class="ModeSwitcher.Controls.HotkeyCaptureBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <TextBox x:Name="InputBox"
+                 IsReadOnly="True"
+                 Height="34"
+                 VerticalContentAlignment="Center"
+                 Padding="10,0"
+                 FontSize="13"
+                 Cursor="Hand"
+                 ToolTip="点击后直接按下快捷键组合（例如 Alt+M 或 Ctrl+Alt+1）"
+                 PreviewKeyDown="InputBox_PreviewKeyDown"
+                 GotFocus="InputBox_GotFocus"
+                 LostFocus="InputBox_LostFocus" />
+
+        <Button x:Name="ClearButton"
+                Grid.Column="1"
+                Content="清除"
+                Height="34"
+                Padding="10,0"
+                Margin="6,0,0,0"
+                Click="ClearButton_Click" />
+    </Grid>
+</UserControl>
